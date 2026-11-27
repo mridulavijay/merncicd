@@ -1,0 +1,59 @@
+services:
+  # --- Database container ---
+  # It has no "ports" section, so it is private: only the
+  # other containers can reach it, not the internet.
+  mongo:
+    # Use the official MongoDB 8 image from Docker Hub
+    # (nothing to build).
+    image: mongo:8
+    # Restart automatically if it crashes or the EC2
+    # server reboots, unless you stopped it yourself.
+    restart: unless-stopped
+    # Keep the database files in a named volume called
+    # mongo_data, so the data survives when this container
+    # is removed or replaced.
+    volumes:
+      # Format:  volume-name :
+      # folder-inside-the-container
+      - mongo_data:/data/db
+ 
+  # --- Express API container ---
+  server:
+    # The image Jenkins built and pushed to Docker Hub.
+    # ${REGISTRY_USER} and ${TAG} are filled in from
+    # environment variables. ${TAG:-latest} means: use
+    # TAG, or "latest" if TAG is not set.
+    image: ${REGISTRY_USER}/mern-server:${TAG:-latest}
+    # Same restart rule as the database.
+    restart: unless-stopped
+    # Load settings (PORT, MONGO_URI, JWT_SECRET) from the
+    # .env file, which keeps secrets out of this file and
+    # out of Git.
+    env_file: .env
+    # Start mongo before the server. Note: this controls
+    # start ORDER only; it does not wait until MongoDB is
+    # fully ready.
+    depends_on:
+      - mongo
+ 
+  # --- React + Nginx container (public) ---
+  # The only container that users can reach.
+  client:
+    # The client image built by Jenkins, named the same
+    # way as the server.
+    image: ${REGISTRY_USER}/mern-client:${TAG:-latest}
+    # Same restart rule as above.
+    restart: unless-stopped
+    # Publish a port, written as
+    # "EC2-port:container-port". Visitors to http://EC2-IP
+    # (port 80) reach Nginx inside this container.
+    ports:
+      - "80:80"
+    # Start the server before the client.
+    depends_on:
+      - server
+# Declare the named volume used by mongo above. Docker creates
+# and manages it. "docker compose down" keeps it; only "docker
+# compose down -v" deletes it.
+volumes:
+  mongo_data:
