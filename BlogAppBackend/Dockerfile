@@ -10,7 +10,7 @@ FROM node:22-alpine
 # WORKDIR: create the folder /backend inside the container and
 # move into it (like running "cd /backend"). Every command below
 # runs in this folder.
-WORKDIR /backend
+WORKDIR /app
 # COPY <from your project> <to the container>. Copy ONLY
 # package.json and package-lock.json first. Docker caches each
 # step, so if these files have not changed, the slow install
