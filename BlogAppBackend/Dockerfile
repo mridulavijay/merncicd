@@ -16,7 +16,7 @@ WORKDIR /backend
 # step, so if these files have not changed, the slow install
 # step below is reused on the next build instead of running
 # again.
-COPY package*.json ./
+COPY package.json package-lock.json ./
 # RUN: execute a command while the image is being BUILT.
 # npm ci = clean install of the exact versions in
 # package-lock.json.

@@ -4,7 +4,7 @@ FROM node:22-alpine AS build
 WORKDIR /app
 # Copy the dependency lists first so the install step can be
 # cached.
-COPY package*.json ./
+COPY package.json package-lock.json ./
 # Install ALL dependencies - build tools such as Vite are
 # needed here.
 RUN npm ci
