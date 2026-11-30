@@ -18,7 +18,7 @@ pipeline {
       steps {
         sh '''
           docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp \
-            -v "$WORKSPACE/server":/backend -w /backend node:22-alpine \
+            -v "$WORKSPACE/BlogAppBackend":/app -w /app node:22-alpine \
             sh -c "npm ci && npm test --if-present"
         '''
       }
@@ -28,9 +28,9 @@ pipeline {
       steps {
         sh '''
           docker build -t $IMAGE_SERVER:$TAG \
-            -t $IMAGE_SERVER:latest ./server
+            -t $IMAGE_SERVER:latest ./BlogAppBackend
           docker build -t $IMAGE_CLIENT:$TAG \
-            -t $IMAGE_CLIENT:latest ./client
+            -t $IMAGE_CLIENT:latest ./BlogAppFrontend
         '''
       }
     }
