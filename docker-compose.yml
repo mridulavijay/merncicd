@@ -2,20 +2,20 @@ services:
   # --- Database container ---
   # It has no "ports" section, so it is private: only the
   # other containers can reach it, not the internet.
-  mongo:
-    # Use the official MongoDB 8 image from Docker Hub
-    # (nothing to build).
-    image: mongo:8
-    # Restart automatically if it crashes or the EC2
-    # server reboots, unless you stopped it yourself.
-    restart: unless-stopped
-    # Keep the database files in a named volume called
-    # mongo_data, so the data survives when this container
-    # is removed or replaced.
-    volumes:
-      # Format:  volume-name :
-      # folder-inside-the-container
-      - mongo_data:/data/db
+  # mongo:
+  #   # Use the official MongoDB 8 image from Docker Hub
+  #   # (nothing to build).
+  #   image: mongo:8
+  #   # Restart automatically if it crashes or the EC2
+  #   # server reboots, unless you stopped it yourself.
+  #   restart: unless-stopped
+  #   # Keep the database files in a named volume called
+  #   # mongo_data, so the data survives when this container
+  #   # is removed or replaced.
+  #   volumes:
+  #     # Format:  volume-name :
+  #     # folder-inside-the-container
+  #     - mongo_data:/data/db
  
   # --- Express API container ---
   server:
@@ -55,5 +55,5 @@ services:
 # Declare the named volume used by mongo above. Docker creates
 # and manages it. "docker compose down" keeps it; only "docker
 # compose down -v" deletes it.
-volumes:
-  mongo_data:
+# volumes:
+#   mongo_data:
