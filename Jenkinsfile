@@ -1,76 +1,60 @@
 pipeline {
-  agent any
- 
-  environment {
-    REGISTRY_USER = 'mridulavijay'
-    IMAGE_SERVER  = "${REGISTRY_USER}/mern-server"
-    IMAGE_CLIENT  = "${REGISTRY_USER}/mern-client"
-    TAG           = "${BUILD_NUMBER}"
-    DOCKERHUB     = credentials('dockerhub-creds')
-  }
- 
-  stages {
-    stage('Checkout') {
-      steps { checkout scm }
+    agent any
+
+    environment {
+        APP_HOST = 'ubuntu@<APP_PRIVATE_IP>'
+        APP_DIR  = '/var/www/mern-app'
     }
- 
-    stage('Test') {
-      steps {
-        sh '''
-          docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp \
-            -v "$WORKSPACE/BlogAppBackend":/app -w /app node:22-alpine \
-            sh -c "npm ci && npm test --if-present"
-        '''
-      }
-    }
- 
-    stage('Build Images') {
-      steps {
-        sh '''
-          docker build -t $IMAGE_SERVER:$TAG \
-            -t $IMAGE_SERVER:latest ./BlogAppBackend
-          docker build -t $IMAGE_CLIENT:$TAG \
-            -t $IMAGE_CLIENT:latest ./BlogAppFrontend
-        '''
-      }
-    }
- 
-    stage('Push Images') {
-      steps {
-        sh '''
-          echo "$DOCKERHUB_PSW" | docker login \
-            -u "$DOCKERHUB_USR" --password-stdin
-          docker push $IMAGE_SERVER:$TAG
-          docker push $IMAGE_SERVER:latest
-          docker push $IMAGE_CLIENT:$TAG
-          docker push $IMAGE_CLIENT:latest
-        '''
-      }
-    }
- 
-    stage('Deploy') {
-      steps {
-        withCredentials([file(credentialsId: 'mern-env-file',
-                           variable: 'ENV_FILE')]) {
-          sh '''
-            cp "$ENV_FILE" .env
-            docker compose pull
-            docker compose up -d --remove-orphans
-          '''
+
+    stages {
+        stage('Install') {
+            steps {
+                dir('BlogAppBackend') { sh 'npm ci' }
+                dir('BlogAppFrontend') { sh 'npm ci' }
+            }
         }
-      }
+
+        stage('Test') {
+            steps {
+                dir('BlogAppBackend') { sh 'npm test --if-present' }
+                dir('BlogAppFrontend'){ sh 'CI=true npm test --if-present' }
+            }
+        }
+
+        stage('Build client') {
+            steps {
+                dir('BlogAppFrontend') { sh 'npm run build' }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sshagent(credentials: ['app-server-ssh']) {
+                    sh '''
+                        SSH='ssh -o StrictHostKeyChecking=no'
+
+                        # Backend (keeps the .env on the server)
+                        rsync -az --delete -e "$SSH" \
+                          --exclude node_modules --exclude .env \
+                          BlogAppBackend/ $APP_HOST:$APP_DIR/BlogAppBackend/
+
+                        # Frontend (use client/dist/ if you use Vite)
+                        rsync -az --delete -e "$SSH" \
+                          BlogAppFrontend/build/ $APP_HOST:$APP_DIR/BlogAppFrontend/
+
+                        # Install prod deps and (re)start the API
+                        $SSH $APP_HOST "cd $APP_DIR/BlogAppBackend && \
+                          npm ci --omit=dev && \
+                          pm2 startOrReload ecosystem.config.js --update-env && \
+                          pm2 save"
+                    '''
+                }
+            }
+        }
     }
- 
-    stage('Smoke Test') {
-      steps {
-        sh 'sleep 15 && curl -fsS http://localhost/ > /dev/null'
-      }
+
+    post {
+        success { echo 'Deployed successfully' }
+        failure { echo 'Pipeline failed, check the console output' }
     }
-  }
- 
-  post {
-    always {
-      sh 'docker logout || true; docker image prune -f'
-    }
-  }
 }
