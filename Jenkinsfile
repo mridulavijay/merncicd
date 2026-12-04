@@ -1,6 +1,8 @@
 pipeline {
     agent any
-
+    tools {
+        nodejs 'Node 24' // Must match the name in Manage Jenkins > Tools
+    }
     environment {
         APP_HOST = 'ubuntu@<APP_PRIVATE_IP>'
         APP_DIR  = '/var/www/mern-app'
