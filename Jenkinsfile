@@ -4,7 +4,7 @@ pipeline {
         nodejs 'Node 24' // Must match the name in Manage Jenkins > Tools
     }
     environment {
-        APP_HOST = 'ubuntu@<APP_PRIVATE_IP>'
+        APP_HOST = 'ubuntu@172.31.15.34'
         APP_DIR  = '/var/www/mern-app'
     }
 
@@ -42,7 +42,7 @@ pipeline {
 
                         # Frontend (use client/dist/ if you use Vite)
                         rsync -az --delete -e "$SSH" \
-                          BlogAppFrontend/build/ $APP_HOST:$APP_DIR/BlogAppFrontend/
+                          BlogAppFrontend/dist/ $APP_HOST:$APP_DIR/BlogAppFrontend/
 
                         # Install prod deps and (re)start the API
                         $SSH $APP_HOST "cd $APP_DIR/BlogAppBackend && \
