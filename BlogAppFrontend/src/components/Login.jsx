@@ -11,7 +11,7 @@ const Login = () => {
   const navigate=useNavigate();
   function capValue() {
 //console.log(form);
-axios.post('/user/login',form).then((res)=>{
+axios.post('/api/user/login',form).then((res)=>{
 alert(res.data.message);
 if(res.data.jtoken){
   localStorage.setItem('logintoken',res.data.jtoken);
