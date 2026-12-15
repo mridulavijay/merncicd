@@ -4,7 +4,7 @@ pipeline {
         nodejs 'Node 24' // Must match the name in Manage Jenkins > Tools
     }
     environment {
-        APP_HOST = 'ubuntu@172.31.15.34'
+        APP_HOST = 'ubuntu@172.31.1.219'
         APP_DIR  = '/var/www/mern-app'
     }
 
