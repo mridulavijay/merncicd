@@ -45,7 +45,7 @@ pipeline {
                           BlogAppFrontend/dist/ $APP_HOST:$APP_DIR/BlogAppFrontend/
 
                         # Install prod deps and (re)start the API
-                        $SSH $APP_HOST 'export NVM_DIR="\$HOME/.nvm" && . "\$NVM_DIR/nvm.sh"&& cd ${APP_DIR}/BlogAppBackend && \
+                        $SSH $APP_HOST 'export NVM_DIR="\$HOME/.nvm" && . "\$NVM_DIR/nvm.sh"&& cd /var/www/mern-app/BlogAppBackend && \
                           npm ci --omit=dev && \
                           pm2 startOrReload ecosystem.config.js --update-env && \
                           pm2 save'
